@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quick Split - Bill Splitting App</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4a6fa5;
+            --primary-light: #6b93d1;
+            --secondary: #6c757d;
+            --light: #f8f9fa;
+            --dark: #343a40;
+            --success: #28a745;
+            --danger: #dc3545;
+            --warning: #ffc107;
+            --info: #17a2b8;
+            --card-bg: #ffffff;
+            --body-bg: #f0f4f8;
+            --text-color: #333333;
+            --border-radius: 12px;
+            --box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        .dark-mode {
+            --primary: #5c7eb1;
+            --primary-light: #7d9fd5;
+            --secondary: #8c95a0;
+            --light: #2d3748;
+            --dark: #f8f9fa;
+            --card-bg: #2a3142;
+            --body-bg: #1a202c;
+            --text-color: #e2e8f0;
+            --box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--body-bg);
+            color: var(--text-color);
+            line-height: 1.6;
+            transition: var(--transition);
+            padding-bottom: 2rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            padding: 1.5rem 0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .app-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .theme-toggle {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .theme-toggle:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+            transition: var(--transition);
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            color: var(--primary);
+            margin-bottom: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: var(--transition);
+            background-color: var(--card-bg);
+            color: var(--text-color);
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(74, 111, 165, 0.2);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-light);
+        }
+
+        .btn-danger {
+            background-color: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background-color: #bd2130;
+        }
+
+        .btn-success {
+            background-color: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background-color: #218838;
+        }
+
+        .members-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            margin-top: 1rem;
+        }
+
+        .member-tag {
+            background-color: var(--primary-light);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .member-tag i {
+            cursor: pointer;
+            opacity: 0.8;
+        }
+
+        .member-tag i:hover {
+            opacity: 1;
+        }
+
+        .checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 0.5rem;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .expense-list {
+            margin-top: 1.5rem;
+        }
+
+        .expense-item {
+            padding: 1rem;
+            border-radius: 8px;
+            background-color: var(--light);
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: var(--transition);
+        }
+
+        .expense-details {
+            flex: 1;
+        }
+
+        .expense-amount {
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .settlement-item {
+            padding: 1rem;
+            background-color: var(--light);
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .owes {
+            color: var(--danger);
+            font-weight: 500;
+        }
+
+        .gets {
+            color: var(--success);
+            font-weight: 500;
+        }
+
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .history-item {
+            padding: 1rem;
+            border-left: 4px solid var(--primary);
+            background-color: var(--light);
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 2rem;
+            color: var(--secondary);
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: var(--primary-light);
+        }
+
+        @media (min-width: 768px) {
+            .form-row {
+                display: flex;
+                gap: 1rem;
+            }
+            
+            .form-row .form-group {
+                flex: 1;
+            }
+            
+            .grid-2 {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 1.5rem;
+            }
+        }
+
+        @media (max-width: 767px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+            
+            .app-title {
+                justify-content: center;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <h1 class="app-title"><i class="fas fa-receipt"></i> Quick Split</h1>
+                <button class="theme-toggle" id="themeToggle">
+                    <i class="fas fa-moon"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="card">
+            <h2 class="card-title"><i class="fas fa-users"></i> Add Members</h2>
+            <div class="form-group">
+                <input type="text" id="memberName" placeholder="Enter friend's name">
+            </div>
+            <button class="btn btn-primary" id="addMemberBtn">
+                <i class="fas fa-plus"></i> Add Member
+            </button>
+            <div class="members-list" id="membersList">
+                <!-- Members will be added here dynamically -->
+            </div>
+        </div>
+
+        <div class="card">
+            <h2 class="card-title"><i class="fas fa-money-bill-wave"></i> Add Expense</h2>
+            <div class="form-group">
+                <label for="expenseAmount">Amount</label>
+                <input type="number" id="expenseAmount" placeholder="Enter amount" step="0.01" min="0">
+            </div>
+            <div class="form-group">
+                <label for="expenseDescription">Description (optional)</label>
+                <input type="text" id="expenseDescription" placeholder="What was this expense for?">
+            </div>
+            <div class="form-group">
+                <label for="expensePayer">Paid By</label>
+                <select id="expensePayer">
+                    <option value="">Select a member</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Participants</label>
+                <div class="checkbox-group" id="participantsContainer">
+                    <!-- Checkboxes will be added here dynamically -->
+                </div>
+            </div>
+            <button class="btn btn-primary" id="addExpenseBtn">
+                <i class="fas fa-plus"></i> Add Expense
+            </button>
+        </div>
+
+        <div class="grid-2">
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-calculator"></i> Settlements</h2>
+                <div id="settlementsContainer">
+                    <!-- Settlement information will be added here dynamically -->
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-history"></i> Expense History</h2>
+                <div id="expenseHistory">
+                    <!-- Expense history will be added here dynamically -->
+                </div>
+            </div>
+        </div>
+
+        <div class="action-buttons">
+            <button class="btn btn-success" id="exportBtn">
+                <i class="fas fa-file-export"></i> Export Results
+            </button>
+            <button class="btn btn-danger" id="clearAllBtn">
+                <i class="fas fa-trash"></i> Clear All Data
+            </button>
+        </div>
+    </main>
+
+    <script>
+        // App state
+        let members = JSON.parse(localStorage.getItem('quickSplitMembers')) || [];
+        let expenses = JSON.parse(localStorage.getItem('quickSplitExpenses')) || [];
+
+        // DOM Elements
+        const memberNameInput = document.getElementById('memberName');
+        const addMemberBtn = document.getElementById('addMemberBtn');
+        const membersList = document.getElementById('membersList');
+        const expenseAmountInput = document.getElementById('expenseAmount');
+        const expenseDescriptionInput = document.getElementById('expenseDescription');
+        const expensePayerSelect = document.getElementById('expensePayer');
+        const participantsContainer = document.getElementById('participantsContainer');
+        const addExpenseBtn = document.getElementById('addExpenseBtn');
+        const settlementsContainer = document.getElementById('settlementsContainer');
+        const expenseHistory = document.getElementById('expenseHistory');
+        const exportBtn = document.getElementById('exportBtn');
+        const clearAllBtn = document.getElementById('clearAllBtn');
+        const themeToggle = document.getElementById('themeToggle');
+
+        // Initialize the app
+        function initApp() {
+            renderMembers();
+            updatePayerDropdown();
+            renderParticipants();
+            calculateSettlements();
+            renderExpenseHistory();
+        }
+
+        // Add a new member
+        function addMember() {
+            const name = memberNameInput.value.trim();
+            
+            if (!name) {
+                alert('Please enter a name');
+                return;
+            }
+            
+            if (members.includes(name)) {
+                alert('This member already exists');
+                return;
+            }
+            
+            members.push(name);
+            saveData();
+            renderMembers();
+            updatePayerDropdown();
+            renderParticipants();
+            
+            // Clear input
+            memberNameInput.value = '';
+        }
+
+        // Remove a member
+        function removeMember(name) {
+            if (confirm(`Are you sure you want to remove ${name}?`)) {
+                members = members.filter(member => member !== name);
+                
+                // Also remove any expenses associated with this member
+                expenses = expenses.filter(expense => 
+                    expense.payer !== name && 
+                    !expense.participants.includes(name)
+                );
+                
+                saveData();
+                renderMembers();
+                updatePayerDropdown();
+                renderParticipants();
+                calculateSettlements();
+                renderExpenseHistory();
+            }
+        }
+
+        // Render members list
+        function renderMembers() {
+            membersList.innerHTML = '';
+            
+            if (members.length === 0) {
+                membersList.innerHTML = '<p class="empty-state">No members added yet</p>';
+                return;
+            }
+            
+            members.forEach(member => {
+                const memberElement = document.createElement('div');
+                memberElement.className = 'member-tag';
+                memberElement.innerHTML = `
+                    ${member}
+                    <i class="fas fa-times" onclick="removeMember('${member}')"></i>
+                `;
+                membersList.appendChild(memberElement);
+            });
+        }
+
+        // Update payer dropdown
+        function updatePayerDropdown() {
+            expensePayerSelect.innerHTML = '<option value="">Select a member</option>';
+            
+            members.forEach(member => {
+                const option = document.createElement('option');
+                option.value = member;
+                option.textContent = member;
+                expensePayerSelect.appendChild(option);
+            });
+        }
+
+        // Render participants checkboxes
+        function renderParticipants() {
+            participantsContainer.innerHTML = '';
+            
+            members.forEach(member => {
+                const checkboxItem = document.createElement('div');
+                checkboxItem.className = 'checkbox-item';
+                checkboxItem.innerHTML = `
+                    <input type="checkbox" id="participant-${member}" value="${member}" checked>
+                    <label for="participant-${member}">${member}</label>
+                `;
+                participantsContainer.appendChild(checkboxItem);
+            });
+        }
+
+        // Add a new expense
+        function addExpense() {
+            const amount = parseFloat(expenseAmountInput.value);
+            const description = expenseDescriptionInput.value.trim() || 'Expense';
+            const payer = expensePayerSelect.value;
+            
+            if (!amount || amount <= 0) {
+                alert('Please enter a valid amount');
+                return;
+            }
+            
+            if (!payer) {
+                alert('Please select who paid for this expense');
+                return;
+            }
+            
+            // Get selected participants
+            const participantCheckboxes = participantsContainer.querySelectorAll('input[type="checkbox"]:checked');
+            
+            if (participantCheckboxes.length === 0) {
+                alert('Please select at least one participant');
+                return;
+            }
+            
+            const participants = Array.from(participantCheckboxes).map(cb => cb.value);
+            
+            // Add expense to history
+            expenses.push({
+                amount,
+                description,
+                payer,
+                participants,
+                date: new Date().toLocaleString()
+            });
+            
+            saveData();
+            calculateSettlements();
+            renderExpenseHistory();
+            
+            // Clear form
+            expenseAmountInput.value = '';
+            expenseDescriptionInput.value = '';
+            expensePayerSelect.selectedIndex = 0;
+            
+            // Reset all checkboxes to checked
+            participantsContainer.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+                cb.checked = true;
+            });
+        }
+
+        // Calculate settlements
+        function calculateSettlements() {
+            settlementsContainer.innerHTML = '';
+            
+            if (expenses.length === 0) {
+                settlementsContainer.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-calculator"></i>
+                        <p>Add expenses to see settlements</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            // Calculate balances for each member
+            const balances = {};
+            members.forEach(member => {
+                balances[member] = 0;
+            });
+            
+            // Process each expense
+            expenses.forEach(expense => {
+                const amountPerPerson = expense.amount / expense.participants.length;
+                
+                // The payer paid the full amount
+                balances[expense.payer] += expense.amount;
+                
+                // Each participant owes their share
+                expense.participants.forEach(participant => {
+                    balances[participant] -= amountPerPerson;
+                });
+            });
+            
+            // Calculate who owes whom
+            const settlements = [];
+            
+            // Create arrays of creditors and debtors
+            const creditors = [];
+            const debtors = [];
+            
+            for (const member in balances) {
+                if (balances[member] > 0) {
+                    creditors.push({ member, amount: balances[member] });
+                } else if (balances[member] < 0) {
+                    debtors.push({ member, amount: -balances[member] });
+                }
+            }
+            
+            // Calculate settlements
+            creditors.forEach(creditor => {
+                let remainingCredit = creditor.amount;
+                
+                debtors.forEach(debtor => {
+                    if (debtor.amount > 0 && remainingCredit > 0) {
+                        const settlementAmount = Math.min(remainingCredit, debtor.amount);
+                        
+                        settlements.push({
+                            from: debtor.member,
+                            to: creditor.member,
+                            amount: settlementAmount
+                        });
+                        
+                        remainingCredit -= settlementAmount;
+                        debtor.amount -= settlementAmount;
+                    }
+                });
+            });
+            
+            // Display settlements
+            if (settlements.length === 0) {
+                settlementsContainer.innerHTML = '<p>All settled up! No balances owed.</p>';
+                return;
+            }
+            
+            settlements.forEach(settlement => {
+                const settlementElement = document.createElement('div');
+                settlementElement.className = 'settlement-item';
+                settlementElement.innerHTML = `
+                    <span class="owes">${settlement.from} owes</span>
+                    <span class="gets">${settlement.to}</span>
+                    <span>$${settlement.amount.toFixed(2)}</span>
+                `;
+                settlementsContainer.appendChild(settlementElement);
+            });
+        }
+
+        // Render expense history
+        function renderExpenseHistory() {
+            expenseHistory.innerHTML = '';
+            
+            if (expenses.length === 0) {
+                expenseHistory.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-receipt"></i>
+                        <p>No expenses added yet</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            // Show expenses in reverse chronological order
+            expenses.slice().reverse().forEach(expense => {
+                const amountPerPerson = expense.amount / expense.participants.length;
+                
+                const expenseElement = document.createElement('div');
+                expenseElement.className = 'history-item';
+                expenseElement.innerHTML = `
+                    <h3>${expense.description} - $${expense.amount.toFixed(2)}</h3>
+                    <p>Paid by <strong>${expense.payer}</strong> for ${expense.participants.join(', ')}</p>
+                    <p>Each owes: $${amountPerPerson.toFixed(2)}</p>
+                    <small>${expense.date}</small>
+                `;
+                expenseHistory.appendChild(expenseElement);
+            });
+        }
+
+        // Export results as text
+        function exportResults() {
+            if (expenses.length === 0) {
+                alert('No data to export');
+                return;
+            }
+            
+            let output = 'Quick Split - Expense Summary\n';
+            output += '==============================\n\n';
+            
+            // Expense history
+            output += 'EXPENSE HISTORY:\n';
+            output += '----------------\n';
+            
+            expenses.forEach((expense, index) => {
+                const amountPerPerson = expense.amount / expense.participants.length;
+                output += `${index + 1}. ${expense.description} - $${expense.amount.toFixed(2)}\n`;
+                output += `   Paid by: ${expense.payer}\n`;
+                output += `   Participants: ${expense.participants.join(', ')}\n`;
+                output += `   Each owes: $${amountPerPerson.toFixed(2)}\n`;
+                output += `   Date: ${expense.date}\n\n`;
+            });
+            
+            // Settlements
+            output += 'SETTLEMENTS:\n';
+            output += '------------\n';
+            
+            // Recalculate settlements for export
+            const balances = {};
+            members.forEach(member => {
+                balances[member] = 0;
+            });
+            
+            expenses.forEach(expense => {
+                const amountPerPerson = expense.amount / expense.participants.length;
+                balances[expense.payer] += expense.amount;
+                expense.participants.forEach(participant => {
+                    balances[participant] -= amountPerPerson;
+                });
+            });
+            
+            const creditors = [];
+            const debtors = [];
+            
+            for (const member in balances) {
+                if (balances[member] > 0) {
+                    creditors.push({ member, amount: balances[member] });
+                } else if (balances[member] < 0) {
+                    debtors.push({ member, amount: -balances[member] });
+                }
+            }
+            
+            const settlements = [];
+            
+            creditors.forEach(creditor => {
+                let remainingCredit = creditor.amount;
+                
+                debtors.forEach(debtor => {
+                    if (debtor.amount > 0 && remainingCredit > 0) {
+                        const settlementAmount = Math.min(remainingCredit, debtor.amount);
+                        
+                        settlements.push({
+                            from: debtor.member,
+                            to: creditor.member,
+                            amount: settlementAmount
+                        });
+                        
+                        remainingCredit -= settlementAmount;
+                        debtor.amount -= settlementAmount;
+                    }
+                });
+            });
+            
+            if (settlements.length === 0) {
+                output += 'All settled up! No balances owed.\n\n';
+            } else {
+                settlements.forEach(settlement => {
+                    output += `${settlement.from} owes ${settlement.to} $${settlement.amount.toFixed(2)}\n`;
+                });
+                output += '\n';
+            }
+            
+            // Create a blob and download
+            const blob = new Blob([output], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'quick-split-summary.txt';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // Clear all data
+        function clearAllData() {
+            if (confirm('Are you sure you want to clear all data? This action cannot be undone.')) {
+                members = [];
+                expenses = [];
+                saveData();
+                renderMembers();
+                updatePayerDropdown();
+                renderParticipants();
+                calculateSettlements();
+                renderExpenseHistory();
+            }
+        }
+
+        // Toggle dark/light mode
+        function toggleTheme() {
+            document.body.classList.toggle('dark-mode');
+            const isDarkMode = document.body.classList.contains('dark-mode');
+            themeToggle.innerHTML = isDarkMode ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
+            localStorage.setItem('quickSplitTheme', isDarkMode ? 'dark' : 'light');
+        }
+
+        // Save data to localStorage
+        function saveData() {
+            localStorage.setItem('quickSplitMembers', JSON.stringify(members));
+            localStorage.setItem('quickSplitExpenses', JSON.stringify(expenses));
+        }
+
+        // Event listeners
+        addMemberBtn.addEventListener('click', addMember);
+        addExpenseBtn.addEventListener('click', addExpense);
+        exportBtn.addEventListener('click', exportResults);
+        clearAllBtn.addEventListener('click', clearAllData);
+        themeToggle.addEventListener('click', toggleTheme);
+
+        // Allow adding member with Enter key
+        memberNameInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                addMember();
+            }
+        });
+
+        // Check for saved theme preference
+        if (localStorage.getItem('quickSplitTheme') === 'dark') {
+            document.body.classList.add('dark-mode');
+            themeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+        }
+
+        // Initialize the app
+        initApp();
+    </script>
+</body>
+</html>
